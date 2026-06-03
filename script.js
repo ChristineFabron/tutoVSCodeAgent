@@ -3,12 +3,20 @@ const todoInput = document.getElementById('todoInput');
 const addBtn = document.getElementById('addBtn');
 const todoList = document.getElementById('todoList');
 const emptyState = document.getElementById('emptyState');
+const themeToggle = document.getElementById('themeToggle');
+
+const THEME_STORAGE_KEY = 'theme';
+const LIGHT_THEME = 'light';
+const DARK_THEME = 'dark';
 
 // Initialize todos from localStorage
 let todos = JSON.parse(localStorage.getItem('todos')) || [];
 
 // Load todos on page load
 document.addEventListener('DOMContentLoaded', () => {
+    const initialTheme = getSavedTheme();
+    applyTheme(initialTheme);
+
     renderTodos();
 });
 
@@ -20,6 +28,10 @@ todoInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
         addTodo();
     }
+});
+
+themeToggle.addEventListener('click', () => {
+    toggleTheme();
 });
 
 function addTodo() {
@@ -89,4 +101,34 @@ function renderTodos() {
 
 function saveTodos() {
     localStorage.setItem('todos', JSON.stringify(todos));
+}
+
+function getSavedTheme() {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    if (savedTheme === DARK_THEME || savedTheme === LIGHT_THEME) {
+        return savedTheme;
+    }
+
+    return LIGHT_THEME;
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+
+    const isDark = theme === DARK_THEME;
+    themeToggle.textContent = isDark ? 'Light mode' : 'Dark mode';
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeToggle.setAttribute(
+        'aria-label',
+        isDark ? 'Switch to light theme' : 'Switch to dark theme'
+    );
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme') || LIGHT_THEME;
+    const nextTheme = currentTheme === DARK_THEME ? LIGHT_THEME : DARK_THEME;
+
+    applyTheme(nextTheme);
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
 }
